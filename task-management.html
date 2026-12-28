@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Task Management App</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f3efff;
+  margin: 0;
+  padding: 25px;
+}
+.container {
+  max-width: 600px;
+  margin: auto;
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+}
+h1 { color: #7041c5; text-align: center; }
+input, button {
+  padding: 12px;
+  margin: 5px 0;
+  border-radius: 7px;
+  border: 1px solid #ddd;
+}
+input { width: 95%; }
+button {
+  background: #7041c5;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+li {
+  background: #f3efff;
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 8px;
+  list-style: none;
+}
+.done { text-decoration: line-through; color: gray; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>My Task Manager</h1>
+<input id="taskInput" placeholder="Enter your task">
+<input id="deadline" type="date">
+<button onclick="addTask()">Add Task</button>
+<ul id="taskList"></ul>
+</div>
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function displayTasks() {
+  taskList.innerHTML = "";
+  tasks.forEach((task, index) => {
+    let li = document.createElement("li");
+    let span = document.createElement("span");
+    span.textContent = task.name + " | " + task.date;
+    if (task.done) span.className = "done";
+
+    let complete = document.createElement("button");
+    complete.textContent = task.done ? "Undo" : "Complete";
+    complete.onclick = () => {
+      tasks[index].done = !tasks[index].done;
+      save();
+    };
+
+    let del = document.createElement("button");
+    del.textContent = "Delete";
+    del.onclick = () => {
+      tasks.splice(index, 1);
+      save();
+    };
+
+    li.append(span, document.createElement("br"), complete, del);
+    taskList.appendChild(li);
+  });
+}
+
+function addTask() {
+  let name = document.getElementById("taskInput").value.trim();
+  let date = document.getElementById("deadline").value;
+  if (!name) return alert("Enter a task!");
+  tasks.push({name, date, done:false});
+  document.getElementById("taskInput").value = "";
+  save();
+}
+
+function save() {
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+  displayTasks();
+}
+displayTasks();
+</script>
+</body>
+</html>
+
